@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير المهام</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(30, 30, 45, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(168, 85, 247, 0.3);
+            width: 100%;
+            max-width: 700px;
+            padding: 40px;
+            border: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #9ca3af;
+            margin-bottom: 30px;
+        }
+
+        .category-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            background: rgba(168, 85, 247, 0.1);
+            color: #9ca3af;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+        }
+
+        .category-btn.selected {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            color: white;
+            border-color: transparent;
+        }
+
+        .priority-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .priority-option {
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .priority-option.low {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+        }
+
+        .priority-option.low.selected {
+            border-color: #10b981;
+        }
+
+        .priority-option.medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+        }
+
+        .priority-option.medium.selected {
+            border-color: #f59e0b;
+        }
+
+        .priority-option.high {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+
+        .priority-option.high.selected {
+            border-color: #ef4444;
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: #a855f7;
+        }
+
+        #dueDateInput {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            border-radius: 12px;
+            color: white;
+        }
+
+        #addBtn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #addBtn:hover {
+            transform: translateY(-2px);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 10px 16px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 10px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            color: white;
+        }
+
+        .action-btn {
+            padding: 10px 16px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 10px;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            background: rgba(168, 85, 247, 0.2);
+        }
+
+        #taskList {
+            list-style: none;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            background: rgba(168, 85, 247, 0.1);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+        }
+
+        .task-item.high-priority {
+            border-right: 4px solid #ef4444;
+        }
+
+        .task-item.medium-priority {
+            border-right: 4px solid #f59e0b;
+        }
+
+        .task-item.low-priority {
+            border-right: 4px solid #10b981;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-text {
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .task-badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .priority-medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .priority-low {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .task-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .task-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .edit-btn {
+            background: rgba(59, 130, 246, 0.3);
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #9ca3af;
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ مدير المهام</h1>
+        <p class="subtitle">نظم مهامك بذكاء</p>
+
+        <div class="category-section" id="categorySection"></div>
+
+        <div class="priority-selector">
+            <div class="priority-option low selected" data-priority="low">🟢 منخفضة</div>
+            <div class="priority-option medium" data-priority="medium">🟡 متوسطة</div>
+            <div class="priority-option high" data-priority="high">🔴 عالية</div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-row">
+                <input type="text" id="taskInput" placeholder="أضف مهمة جديدة..." maxlength="200">
+                <input type="date" id="dueDateInput">
+                <button id="addBtn">➕ إضافة</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">الكل</button>
+                <button class="filter-btn" data-filter="active">نشطة</button>
+                <button class="filter-btn" data-filter="completed">مكتملة</button>
+            </div>
+            <div>
+                <button class="action-btn" id="clearBtn">🗑️ مسح المكتملة</button>
+            </div>
+        </div>
+
+        <ul id="taskList"></ul>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalTasks">0</div>
+                <div class="stat-label">المجموع</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="activeTasks">0</div>
+                <div class="stat-label">نشطة</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completedTasks">0</div>
+                <div class="stat-label">مكتملة</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="progressPercent">0%</div>
+                <div class="stat-label">التقدم</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categories = ['📋 الكل', '💼 عمل', '🏠 شخصي', '🛒 تسوق', '💪 صحة', '📚 دراسة'];
+        let tasks = [];
+        let currentFilter = 'all';
+        let selectedPriority = 'low';
+        let selectedCategory = 'الكل';
+
+        const taskInput = document.getElementById('taskInput');
+        const dueDateInput = document.getElementById('dueDateInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const clearBtn = document.getElementById('clearBtn');
+        const categorySection = document.getElementById('categorySection');
+
+        // إنشاء أزرار الفئات
+        categories.forEach((cat, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'category-btn' + (index === 0 ? ' selected' : '');
+            btn.textContent = cat;
+            btn.onclick = () => selectCategory(cat.split(' ')[1]);
+            categorySection.appendChild(btn);
+        });
+
+        // اختيار الأولوية
+        document.querySelectorAll('.priority-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                document.querySelectorAll('.priority-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedPriority = this.dataset.priority;
+            });
+        });
+
+        // اختيار الفئة
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                if (btn.textContent.includes(cat)) {
+                    btn.classList.add('selected');
+                }
+            });
+            renderTasks();
+        }
+
+        // إضافة مهمة
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (!text) return;
+
+            const task = {
+                id: Date.now(),
+                text: text,
+                completed: false,
+                priority: selectedPriority,
+                category: selectedCategory,
+                dueDate: dueDateInput.value || null,
+                createdAt: new Date().toLocaleString('ar-EG')
+            };
+
+            tasks.unshift(task);
+            taskInput.value = '';
+            dueDateInput.value = '';
+            renderTasks();
+        }
+
+        addBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        // تبديل حالة المهمة
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+            }
+        }
+
+        // حذف مهمة
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        // تعديل مهمة
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                const newText = prompt('تعديل المهمة:', task.text);
+                if (newText && newText.trim()) {
+                    task.text = newText.trim();
+                    renderTasks();
+                }
+            }
+        }
+
+        // الفلاتر
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderTasks();
+            });
+        });
+
+        // مسح المكتملة
+        clearBtn.addEventListener('click', () => {
+            tasks = tasks.filter(t => !t.completed);
+            renderTasks();
+        });
+
+        // عرض المهام
+        function renderTasks() {
+            let filtered = tasks;
+
+            // فلتر حسب الفئة
+            if (selectedCategory !== 'الكل') {
+                filtered = filtered.filter(t => t.category === selectedCategory);
+            }
+
+            // فلتر حسب الحالة
+            if (currentFilter === 'active') {
+                filtered = filtered.filter(t => !t.completed);
+            } else if (currentFilter === 'completed') {
+                filtered = filtered.filter(t => t.completed);
+            }
+
+            if (filtered.length === 0) {
+                taskList.innerHTML = '<div class="empty-state">📭 لا توجد مهام</div>';
+            } else {
+                taskList.innerHTML = filtered.map(task => {
+                    const priorityText = {high: 'عالية', medium: 'متوسطة', low: 'منخفضة'};
+                    return `
+                        <li class="task-item ${task.completed ? 'completed' : ''} ${task.priority}-priority">
+                            <input type="checkbox" ${task.completed ? 'checked' : ''} 
+                                   onchange="toggleTask(${task.id})">
+                            <div class="task-content">
+                                <div class="task-text">${task.text}</div>
+                                <div class="task-meta">
+                                    <span class="task-badge priority-${task.priority}">${priorityText[task.priority]}</span>
+                                    <span class="task-badge">${task.category}</span>
+                                    ${task.dueDate ? `<span class="task-badge">📅 ${task.dueDate}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="task-btn edit-btn" onclick="editTask(${task.id})">✏️</button>
+                                <button class="task-btn delete-btn" onclick="deleteTask(${task.id})">🗑️</button>
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+            }
+
+            updateStats();
+        }
+
+        // تحديث الإحصائيات
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const active = total - completed;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('activeTasks').textContent = active;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('progressPercent').textContent = progress + '%';
+        }
+
+        renderTasks();
+    </script>
+</body>
+</html>
